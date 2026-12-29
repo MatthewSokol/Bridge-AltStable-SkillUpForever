@@ -1,0 +1,8 @@
+{
+  "name": "patchwork-tools",
+  "private": true,
+  "description": "Dev checks for Patchwork: Lua VM smoke tests (fengari)",
+  "dependencies": {
+    "fengari": "0.1.4"
+  }
+}

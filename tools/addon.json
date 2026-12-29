@@ -1,0 +1,10 @@
+{
+  "$doc": "The addon's names for the release tools and workflows: the folder (also the TOC, zip and dist names) and the title shown on CurseForge and GitHub releases.",
+  "folder": "Bridge_AltStable_SkillUpForever",
+  "title": "Integration: AltStable + SkillUp Forever",
+  "relations": {
+    "$doc": "CurseForge slugs listed on every uploaded file: requiredDependency, optionalDependency, embeddedLibrary, tool or incompatible.",
+    "altstable": "requiredDependency",
+    "skillup-forever": "requiredDependency"
+  }
+}
