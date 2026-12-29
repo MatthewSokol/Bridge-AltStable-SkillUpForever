@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Integration: AltStable + SkillUp Forever
+## Notes: SkillUp Forever's leveling advice for every alt, in AltStable: each character's route, what to train next, skill-up chances and sources.
+## Author: ViperXpyro
+## Version: @project-version@
+## Dependencies: AltStable, SkillUpForever
+## OptionalDeps: Integrations, LagLens, TomTom, ShortestPathForever
+## X-Bridge: AltStable, SkillUpForever
+## X-Bridge-Command: /assu
+## SavedVariables: BridgeAltStableSUFDB
+## Category: Professions
+## IconTexture: Interface\AddOns\Bridge_AltStable_SkillUpForever\Icon
+## X-Website: https://github.com/MatthewSokol/Bridge-AltStable-SkillUpForever
+## X-License: MIT
+
+Core.lua
+Waypoint.lua
+Page.lua
