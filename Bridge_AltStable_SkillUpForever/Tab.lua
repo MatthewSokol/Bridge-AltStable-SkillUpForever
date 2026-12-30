@@ -41,35 +41,49 @@ local function Tip(text, itemID, lines)
 end
 
 ---------------------------------------------------------------- going places
+-- An answer to a click: in chat, and for a few seconds above the sections, since AltStable's camera view hides chat.
+local answer, answerUntil, answerFor
+function ns.Reply(msg)
+    ns.Print(msg)
+    if not Page.active then return end
+    answer, answerUntil, answerFor = msg, GetTime() + 6, Page.selected
+    Page.RequestRefresh()
+    C_Timer.After(6.1, Page.RequestRefresh)
+end
+
 -- SkillUp's waypoint for one step of the played character's route.
 function ns.GoToStep(line, index, text)
-    if ns.demo then ns.Print("Off in the tour: this sets a waypoint for \"" .. text .. "\".") return end
+    if ns.demo then ns.Reply("Off in the tour: this sets a waypoint for \"" .. text .. "\".") return end
     local api = ns.API()
     local ok, done = pcall(function() return api.Navigate(line, index) end)
-    if ok and done then ns.Print("Waypoint set: " .. text .. ".")
-    else ns.Print("SkillUp has no spot for: " .. text .. ".") end
+    if ok and done then ns.Reply("Waypoint set: " .. text .. ".")
+    else ns.Reply("SkillUp has no spot for: " .. text .. ".") end
 end
 
 function ns.PlanTrip(line)
-    if ns.demo then ns.Print("Off in the tour: this plans a trip to the vendors on the list.") return end
+    if ns.demo then ns.Reply("Off in the tour: this plans a trip to the vendors on the list.") return end
     local api = ns.API()
-    if not (api and api.ShoppingTrip) then return ns.Print("SkillUp Forever isn't ready.") end
-    api.ShoppingTrip(line) -- it says in chat what it did
+    if not (api and api.ShoppingTrip) then return ns.Reply("SkillUp Forever isn't ready.") end
+    -- It says in chat what it did; false: no stop with a known place, or a waypoint to the first one only.
+    if api.ShoppingTrip(line) then ns.Reply("Trip planned.")
+    else ns.Reply("SkillUp couldn't plan the whole trip: chat says why.") end
 end
 
 function ns.OpenShopping()
-    if ns.demo then ns.Print("Off in the tour: this opens SkillUp's shopping window.") return end
-    if not SlashCmdList.SKILLUPFOREVER then return ns.Print("SkillUp Forever isn't ready.") end
+    if ns.demo then ns.Reply("Off in the tour: this opens SkillUp's shopping window.") return end
+    if not SlashCmdList.SKILLUPFOREVER then return ns.Reply("SkillUp Forever isn't ready.") end
+    -- Its window is part of the game UI, which AltStable's camera view hides.
+    if AltStable.IsGameUIHidden and AltStable.IsGameUIHidden() and AltStableSheet then AltStableSheet:Hide() end
     SlashCmdList.SKILLUPFOREVER("shopping")
 end
 
 function ns.ToggleTracked(line, label)
     if ns.demo then ns.demo.tracked = not ns.demo.tracked return Page.Refresh() end
     local api = ns.API()
-    if not (api and api.SetTracked and api.IsTracked) then return ns.Print("SkillUp Forever isn't ready.") end
+    if not (api and api.SetTracked and api.IsTracked) then return ns.Reply("SkillUp Forever isn't ready.") end
     local on = not api.IsTracked(line)
-    if api.SetTracked(line, on) then ns.Print(label .. (on and " is on" or " is off") .. " SkillUp's tracker.")
-    else ns.Print("This character hasn't learned " .. label .. ".") end
+    if api.SetTracked(line, on) then ns.Reply(label .. (on and " is on" or " is off") .. " SkillUp's tracker.")
+    else ns.Reply("This character hasn't learned " .. label .. ".") end
     Page.RequestRefresh()
 end
 
@@ -82,6 +96,8 @@ local function StepRow(guid, p, s, index, live)
     local row = { text = s.text or "?", icon = Icon(s.itemID, s.spellID, s.kind), indent = 1, right = s.detail }
     local hint = {}
     if s.kind == "craft" then
+        local line = ns.RecipeLine(s.spellID, p.line)
+        if line ~= p.line then p = ns.Profession(guid, line) or { line = line, rank = 0, max = 0 } end
         local chance, color = ns.Chance(ns.Recipe(s.spellID), p.rank, p.max)
         if chance and chance > 0 then
             row.r, row.g, row.b = ns.ChanceColor(color)
@@ -215,12 +231,16 @@ function Page.Sections(guid)
     return out
 end
 
+local function RouteAge(guid)
+    if ns.IsMe(guid) then return "SkillUp's route, live" end
+    local saved = (ns.demo and ns.demo.plans or ns.DB().chars)[guid]
+    return saved and "SkillUp's route from " .. ns.Ago(saved.at) or "no saved route yet"
+end
 function Page.Title(guid)
     local char = ns.Char(guid)
     if not char then return "" end
-    if ns.IsMe(guid) then return char.name .. ": SkillUp's route, live" end
-    local saved = (ns.demo and ns.demo.plans or ns.DB().chars)[guid]
-    return char.name .. ": " .. (saved and "SkillUp's route from " .. ns.Ago(saved.at) or "no saved route yet")
+    if answer and guid == answerFor and GetTime() < answerUntil then return char.name .. ": |cffffffff" .. answer .. "|r" end
+    return char.name .. ": " .. RouteAge(guid)
 end
 
 local function CharTip(guid)
@@ -230,7 +250,7 @@ local function CharTip(guid)
         for _, p in ipairs(ns.Professions(guid)) do
             tip:AddDoubleLine(p.label, p.max > 0 and (p.rank .. " / " .. p.max) or p.rank, 1, 0.82, 0, 1, 1, 1)
         end
-        tip:AddLine(Page.Title(guid):match(": (.+)$"), 0.6, 0.8, 1)
+        tip:AddLine(RouteAge(guid), 0.6, 0.8, 1)
     end
 end
 
@@ -298,5 +318,8 @@ ns.installers[#ns.installers + 1] = function()
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
     ev:RegisterEvent("SPELL_DATA_LOAD_RESULT")
-    ev:SetScript("OnEvent", Page.RequestRefresh)
+    ev:SetScript("OnEvent", function(_, event, id)
+        if issecretvalue and issecretvalue(id) then return end
+        if id and (event == "GET_ITEM_INFO_RECEIVED" and ns.askedItems or ns.askedSpells)[id] then Page.RequestRefresh() end
+    end)
 end

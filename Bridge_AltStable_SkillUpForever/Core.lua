@@ -47,11 +47,11 @@ end
 -- An item's name. When the client hasn't cached it yet, its data is requested (the page redraws on
 -- GET_ITEM_INFO_RECEIVED) and `fallback` shows meanwhile, so a row never reads "item 765" when the
 -- caller knows the name (the demo always does). Asked for once: each answer redraws the page.
-local asked = {}
+ns.askedItems = {}
 function ns.ItemName(itemID, fallback)
     local name = C_Item.GetItemNameByID(itemID)
     if name then return name end
-    if not asked[itemID] and C_Item.RequestLoadItemDataByID then asked[itemID] = true; C_Item.RequestLoadItemDataByID(itemID) end
+    if not ns.askedItems[itemID] and C_Item.RequestLoadItemDataByID then ns.askedItems[itemID] = true; C_Item.RequestLoadItemDataByID(itemID) end
     return fallback or ("item " .. itemID)
 end
 
@@ -65,9 +65,12 @@ end
 -- counts to made-up rows (demo.md, section 4).
 function ns.ItemTooltip(tip, itemID)
     if not ns.demo then return tip:SetItemByID(itemID) end
-    tip:SetText(ns.ItemName(itemID))
+    tip:SetText(ns.ItemName(itemID, ns.demo.items[itemID]))
     tip:AddLine("Made-up tour data", 0.6, 0.6, 0.6)
 end
+
+-- AltStable's window is open. Closing it leaves its tabs active, so a tab's own flag doesn't say.
+function ns.SheetShown() return AltStableSheet ~= nil and AltStableSheet:IsVisible() end
 
 function ns.StatusLines()
     local function Ready(ok) return ok and "|cff33ff99ready|r" or "|cffff5555missing|r" end

@@ -45,6 +45,11 @@ local plan = saved.profs[197]
 EXPECT("steps behind the rank drop out", #ns.StepsLeft(plan, 62) == 4 and #ns.StepsLeft(plan, 80) == 2 and ns.StepsLeft(plan, 80)[1].index == 3)
 EXPECT("past the route nothing is left", #ns.StepsLeft(plan, 90) == 0)
 
+-- Leaving the game saves the last points, without waiting for the next save.
+SU.professions[1].rank = 72; SU.Change(); FIRE("PLAYER_QUITING")
+EXPECT("quitting saves what changed", ns.DB().chars[ME].profs[197].rank == 72)
+SU.professions[1].rank = 70; SU.Change(); FIRE("PLAYER_CAMPING"); RUN_TIMERS()
+
 ns.demo = { me = ME, chars = {}, profs = {}, plans = {} }
 SU.professions[1].rank = 75; SU.Change(); RUN_TIMERS()
 EXPECT("the tour saves nothing", ns.DB().chars[ME].profs[197].rank == 70 and ns.SavePlans() == false)

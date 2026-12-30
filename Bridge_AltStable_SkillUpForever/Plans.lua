@@ -41,9 +41,14 @@ function ns.CopyPlan(entry)
     return out
 end
 
+-- One answer serves everything drawn in the same frame: SkillUp copies its whole route for each one.
+local live, liveAt, liveOf
+function ns.ForgetLive() live = nil end
 local function Read(api)
+    if live and liveAt == GetTime() and liveOf == api then return live end
     local ok, list, why = pcall(api.Professions, { steps = STEPS, recipes = CRAFTS })
     if not ok then return nil, tostring(list) end
+    live, liveAt, liveOf = list, GetTime(), api
     return list, why
 end
 
@@ -85,6 +90,7 @@ end
 local listeners = {}
 function ns.OnSkillUp(fn) listeners[#listeners + 1] = fn end
 local function Changed()
+    ns.ForgetLive()
     dirty = true
     Queue(savedAt and math.max(QUIET, APART - (GetTime() - savedAt)) or FIRST)
     for _, fn in ipairs(listeners) do fn() end
@@ -125,9 +131,9 @@ end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
-pcall(ev.RegisterEvent, ev, "PLAYER_CAMPING") -- the logout countdown: the last points of the session
+for _, event in ipairs({ "PLAYER_CAMPING", "PLAYER_QUITING" }) do pcall(ev.RegisterEvent, ev, event) end -- the session's last points
 ev:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_CAMPING" then
+    if event ~= "PLAYER_LOGIN" then
         if dirty and savedAt and not InCombatLockdown() then ns.SavePlans() end
         return
     end

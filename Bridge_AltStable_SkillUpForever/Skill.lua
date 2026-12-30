@@ -89,12 +89,19 @@ function ns.Recipe(id)
     local t = api and api.RecipeSkill and api.RecipeSkill(id)
     return t and { learn = t.orange, colors = { t.orange, t.yellow, t.green, t.grey } } or nil
 end
+-- The profession a recipe belongs to: a route can have a step of another one (smelting, for a blacksmith).
+function ns.RecipeLine(id, line)
+    local r = not ns.demo and ns.Recipe(id)
+    local skill = r and type(r.skill) == "table" and r.skill or {}
+    for _, l in ipairs(skill) do if l == line then return line end end
+    return skill[1] or line
+end
 -- A name the client lacks is asked for once: the answer redraws the page, so asking again would never stop.
-local asked = {}
+ns.askedSpells = {}
 function ns.RecipeName(id)
     local name = C_Spell.GetSpellName(id)
     if name and name ~= "" then return name end
-    if not asked[id] and C_Spell.RequestLoadSpellData then asked[id] = true; C_Spell.RequestLoadSpellData(id) end
+    if not ns.askedSpells[id] and C_Spell.RequestLoadSpellData then ns.askedSpells[id] = true; C_Spell.RequestLoadSpellData(id) end
     return ns.demo and ns.demo.recipes[id] and ns.demo.recipes[id].name or ("recipe " .. id)
 end
 

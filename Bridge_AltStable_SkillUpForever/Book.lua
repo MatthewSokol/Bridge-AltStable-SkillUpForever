@@ -18,7 +18,7 @@ end
 local function Again(at)
     if waiting then return end
     waiting = true
-    C_Timer.After(3, function() waiting = nil; if at.isActive then at.RequestRefresh() end end)
+    C_Timer.After(3, function() waiting = nil; if at.isActive and ns.SheetShown() then at.RequestRefresh() end end)
 end
 
 local tries = {}
@@ -103,7 +103,7 @@ local function AddOnOpen(plugin, at)
 end
 
 function ns.OpenRecipe(line, guid, id)
-    if ns.demo then return ns.Print("Off in the tour: this opens the recipe in AltStable's Recipe Book.") end
+    if ns.demo then return ns.Reply("Off in the tour: this opens the recipe in AltStable's Recipe Book.") end
     if not AltStable.OpenSheetOn then return ns.Print("This AltStable can't open its Recipe Book: update it.") end
     if AltStable.IsCharacterLeftOut and AltStable.IsCharacterLeftOut(guid) then guid = nil end -- the Recipe Book lists no hidden ones
     GameTooltip:Hide()
@@ -132,7 +132,7 @@ local function Setup()
         end
         return hover(frame, ...)
     end
-    ns.OnSkillUp(function() if at.isActive then at.RequestRefresh() end end)
+    ns.OnSkillUp(function() if at.isActive and ns.SheetShown() then at.RequestRefresh() end end)
 end
 
 ns.installers[#ns.installers + 1] = function()

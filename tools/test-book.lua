@@ -60,6 +60,14 @@ at.Refresh()
 EXPECT("a broken answer leaves the pane alone", Has(Pane(), "Skill-up=86% chance"))
 SU.fees = {}
 
+local redraws, request = 0, at.RequestRefresh
+at.RequestRefresh = function(...) redraws = redraws + 1; return request(...) end
+SU.Change(); RUN_TIMERS()
+EXPECT("a change in SkillUp redraws the open Recipe Book", redraws == 1, redraws)
+AltStableSheet:Hide(); SU.Change(); RUN_TIMERS()
+EXPECT("but not a closed one", redraws == 1 and at.isActive, redraws)
+at.RequestRefresh = request; AltStableSheet:Show()
+
 ------------------------------------------------------------ the profession cells
 AltStable._OpenSection("skills"); RUN_TIMERS()
 local function Hover(guid, label)

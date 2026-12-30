@@ -92,6 +92,40 @@ EXPECT("a hidden character picked from its menu still shows", P.selected == ALT)
 P.Open(ME); local n = 0; for _, c in ipairs(P.Chars()) do if c.guid == ALT then n = n + 1 end end
 EXPECT("and leaves the list after", n == 0)
 AltStable.SetConfigValue("hiddenCharacters", {})
+------------------------------------------------------------ what the fakes hid (review of 1.0.0)
+-- A route can have a step of another profession: smelting on a blacksmith's.
+local steps = SU.professions[1].steps
+table.insert(steps, 1, { kind = "craft", text = "Craft 9 Copper Bar", detail = "for Copper Bar", spellID = 2657, itemID = 2840, count = 9, nav = false })
+SU.Change(); P.Open(ME); RUN_TIMERS()
+local r = select(3, ns.Book()).RD.Recipe(2657)
+if r and r.skill and r.skill[1] == 186 then
+  EXPECT("another profession's step has no chance from this one", Entry(ME, "Copper Bar").right == "for Copper Bar", Entry(ME, "Copper Bar").right)
+  Entry(ME, "Copper Bar").click(); RUN_TIMERS()
+  EXPECT("and opens under its own profession", book.line == 186 and book.selected and book.selected.id == 2657, book.line)
+end
+table.remove(steps, 1); SU.Change()
+
+P.Open(ME); RUN_TIMERS()
+local calls = SU.calls.Professions
+ns.ForgetLive(); P.Refresh()
+EXPECT("one redraw reads SkillUp's route once", SU.calls.Professions == calls + 1, SU.calls.Professions - calls)
+Entry(ME, "Buy 12").click("LeftButton"); RUN_TIMERS()
+EXPECT("the answer to a click shows above the sections", Has(P.head:GetText(), "Waypoint set: Buy 12"), P.head:GetText())
+
+local shown = 0
+hooksecurefunc(P.right, "Draw", function() shown = shown + 1 end)
+AltStable.IsGameUIHidden = function() return true end
+Say("shop")
+EXPECT("AltStable makes way for SkillUp's window when it hides the game UI", not AltStableSheet:IsShown() and SU.slash == "shopping")
+SU.Change(); FIRE("GET_ITEM_INFO_RECEIVED", 2996, true); RUN_TIMERS(); P.Refresh()
+EXPECT("a closed window draws nothing", P.active and shown == 0, shown)
+AltStableSheet:Show(); RUN(P.panel, "OnShow")
+EXPECT("and catches up when it opens", shown > 0)
+shown = 0; FIRE("GET_ITEM_INFO_RECEIVED", 999999, true); FIRE("SPELL_DATA_LOAD_RESULT", 999999, true); RUN_TIMERS()
+EXPECT("another add-on's item doesn't redraw it", shown == 0, shown)
+ns.askedItems[999999] = true; FIRE("GET_ITEM_INFO_RECEIVED", 999999, true); RUN_TIMERS()
+EXPECT("one the tab asked for does", shown == 1, shown)
+
 for _, c in ipairs(P.Chars()) do GameTooltip:SetOwner(UIParent); c.tip(GameTooltip) end
 for _, g in ipairs({ ME, ALT }) do for _, e in ipairs(P.Sections(g)) do if e.tip then GameTooltip:SetOwner(UIParent); e.tip(GameTooltip) end end end
 EXPECT("every tooltip draws", true)
