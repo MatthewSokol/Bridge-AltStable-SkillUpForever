@@ -12,6 +12,7 @@
 ## IconTexture: Interface\AddOns\Bridge_AltStable_SkillUpForever\Icon
 ## X-Website: https://github.com/MatthewSokol/Bridge-AltStable-SkillUpForever
 ## X-License: MIT
+## X-Curse-Project-ID: 1918064
 
 Core.lua
 Skill.lua
