@@ -105,6 +105,7 @@ function ns.DemoGo(n)
     panel.text:SetText(table.concat(s.lines, "\n\n"))
     panel:SetHeight(math.max(120, panel.text:GetStringHeight() + 76))
     for _, l in ipairs(s.lines) do ns.Print(l) end
+    if ns.Page.note then ns.Page.note:Hide() end -- the panel says it
     ns.DemoShow()
 end
 

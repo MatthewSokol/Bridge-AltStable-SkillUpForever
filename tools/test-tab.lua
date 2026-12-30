@@ -5,6 +5,7 @@ BEFORE_LOAD = function()
   assert(load(SKILLUP_FAKE))()
   AltStableDB[ALT].prof_Tailoring, AltStableDB[ALT].profmax_Tailoring = 80, 150
   AltStableDB[ME].prof_Tailoring = 62
+  AltStableDB[ALT].scannedHere = true
   AltStableProfessionsDB = {
     [ALT] = { stamp = NOW, profs = { [197] = { rank = 80, max = 150, full = NOW, known = { [8776] = true, [3757] = true } } } },
     [ME] = { stamp = NOW, profs = { [197] = { rank = 62, max = 150, full = NOW, known = { [8776] = true } },
@@ -109,8 +110,17 @@ P.Open(ME); RUN_TIMERS()
 local calls = SU.calls.Professions
 ns.ForgetLive(); P.Refresh()
 EXPECT("one redraw reads SkillUp's route once", SU.calls.Professions == calls + 1, SU.calls.Professions - calls)
-Entry(ME, "Buy 12").click("LeftButton"); RUN_TIMERS()
-EXPECT("the answer to a click shows above the sections", Has(P.head:GetText(), "Waypoint set: Buy 12"), P.head:GetText())
+Entry(ME, "Buy 12").click("LeftButton")
+EXPECT("with chat in sight, the answer to a click stays there", not P.note:IsShown())
+local hiddenUI = AltStable.IsGameUIHidden
+AltStable.IsGameUIHidden = function() return true end
+Entry(ME, "Buy 12").click("LeftButton")
+EXPECT("with the game UI hidden it shows in the tab", P.note:IsShown() and Has(P.note.text:GetText(), "Waypoint set: Buy 12"))
+RUN_TIMERS(); EXPECT("for a few seconds", not P.note:IsShown())
+AltStable.IsGameUIHidden = hiddenUI
+ns.DB().chars[ALT], AltStableDB[ALT].scannedHere = nil, nil
+EXPECT("another account's character isn't told to log in", Has(Rows(ALT), "Not played on this account") and not Has(Rows(ALT), "Log in on"))
+AltStableDB[ALT].scannedHere = true
 
 local shown = 0
 hooksecurefunc(P.right, "Draw", function() shown = shown + 1 end)

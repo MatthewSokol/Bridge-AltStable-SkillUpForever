@@ -103,7 +103,7 @@ local function AddOnOpen(plugin, at)
 end
 
 function ns.OpenRecipe(line, guid, id)
-    if ns.demo then return ns.Reply("Off in the tour: this opens the recipe in AltStable's Recipe Book.") end
+    if ns.demo then return ns.Print("Off in the tour: this opens the recipe in AltStable's Recipe Book.") end
     if not AltStable.OpenSheetOn then return ns.Print("This AltStable can't open its Recipe Book: update it.") end
     if AltStable.IsCharacterLeftOut and AltStable.IsCharacterLeftOut(guid) then guid = nil end -- the Recipe Book lists no hidden ones
     GameTooltip:Hide()

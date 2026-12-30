@@ -32,6 +32,11 @@ function ns.IsMe(guid)
     if ns.demo then return guid == ns.demo.me end
     return guid ~= nil and guid == UnitGUID("player")
 end
+-- Played on this WoW account: another account's characters reach AltStable by sync, and their routes can't be saved.
+function ns.PlayedHere(guid)
+    local c = ns.Char(guid)
+    return ns.demo ~= nil or ns.IsMe(guid) or (c and c.scannedHere == true) or false
+end
 function ns.Char(guid)
     if ns.demo then return ns.demo.chars[guid] end
     local c = guid and type(AltStableDB) == "table" and AltStableDB[guid]

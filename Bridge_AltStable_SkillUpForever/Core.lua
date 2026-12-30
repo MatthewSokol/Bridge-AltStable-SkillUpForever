@@ -5,7 +5,10 @@ local ADDON_NAME, ns = ...
 _G.BridgeAltStableSUF = ns -- for /dump; not an API
 
 ns.SHORT = "AltStable + SkillUp"
-function ns.Print(msg) print("|cff33ff99" .. ns.SHORT .. "|r: " .. msg) end
+function ns.Print(msg)
+    print("|cff33ff99" .. ns.SHORT .. "|r: " .. msg)
+    if ns.Page and ns.Page.Notice then ns.Page.Notice(msg) end -- AltStable's camera view hides chat
+end
 function ns.DB() return BridgeAltStableSUFDB end
 
 -- Chat logging: off, basic or verbose (/assu log, the settings dropdown). Routine lines only:

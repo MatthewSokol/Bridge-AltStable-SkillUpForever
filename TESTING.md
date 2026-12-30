@@ -27,5 +27,5 @@ A standing checklist: each unit of work adds its group, so it always holds every
 - [ ] 3.9 `/assu demo`: every step shows made-up characters under a DEMO label; End tour, and closing AltStable, bring your own back [release] [P2]
 - [ ] 3.10 `/assu` opens the settings in Integrations (or Esc > Options without it), and the Chat logging choice sticks after `/reload` [release] [P2]
 - [ ] 3.11 With the AltStable + What's Training? bridge on too, both tabs work, and an alt's train steps show only the fee here [release] [P2]
-- [ ] 3.13 In AltStable's Options turn on "World camera presentation" (its default), close AltStable, then `/assu demo`: the tour panel shows although the game UI is hidden. Outside the tour, clicking a buy or train step answers above the sections, and "Open SkillUp's shopping window" closes AltStable and shows it. Turn the option off again if you prefer [release] [P2]
+- [ ] 3.13 In AltStable's Options turn on "World camera presentation" (its default), close AltStable, then `/assu demo`: the tour panel shows although the game UI is hidden. Outside the tour, clicking a buy or train step answers at the bottom of the tab, and "Open SkillUp's shopping window" closes AltStable and shows it. Turn the option off again if you prefer [release] [P2]
 - [ ] 3.12 Fold a section, `/reload`: it's still folded [backlog] [P3]

@@ -41,37 +41,27 @@ local function Tip(text, itemID, lines)
 end
 
 ---------------------------------------------------------------- going places
--- An answer to a click: in chat, and for a few seconds above the sections, since AltStable's camera view hides chat.
-local answer, answerUntil, answerFor
-function ns.Reply(msg)
-    ns.Print(msg)
-    if not Page.active then return end
-    answer, answerUntil, answerFor = msg, GetTime() + 6, Page.selected
-    Page.RequestRefresh()
-    C_Timer.After(6.1, Page.RequestRefresh)
-end
-
 -- SkillUp's waypoint for one step of the played character's route.
 function ns.GoToStep(line, index, text)
-    if ns.demo then ns.Reply("Off in the tour: this sets a waypoint for \"" .. text .. "\".") return end
+    if ns.demo then ns.Print("Off in the tour: this sets a waypoint for \"" .. text .. "\".") return end
     local api = ns.API()
     local ok, done = pcall(function() return api.Navigate(line, index) end)
-    if ok and done then ns.Reply("Waypoint set: " .. text .. ".")
-    else ns.Reply("SkillUp has no spot for: " .. text .. ".") end
+    if ok and done then ns.Print("Waypoint set: " .. text .. ".")
+    else ns.Print("SkillUp has no spot for: " .. text .. ".") end
 end
 
 function ns.PlanTrip(line)
-    if ns.demo then ns.Reply("Off in the tour: this plans a trip to the vendors on the list.") return end
+    if ns.demo then ns.Print("Off in the tour: this plans a trip to the vendors on the list.") return end
     local api = ns.API()
-    if not (api and api.ShoppingTrip) then return ns.Reply("SkillUp Forever isn't ready.") end
+    if not (api and api.ShoppingTrip) then return ns.Print("SkillUp Forever isn't ready.") end
     -- It says in chat what it did; false: no stop with a known place, or a waypoint to the first one only.
-    if api.ShoppingTrip(line) then ns.Reply("Trip planned.")
-    else ns.Reply("SkillUp couldn't plan the whole trip: chat says why.") end
+    if api.ShoppingTrip(line) then ns.Print("Trip planned.")
+    else ns.Print("SkillUp couldn't plan the whole trip: chat says why.") end
 end
 
 function ns.OpenShopping()
-    if ns.demo then ns.Reply("Off in the tour: this opens SkillUp's shopping window.") return end
-    if not SlashCmdList.SKILLUPFOREVER then return ns.Reply("SkillUp Forever isn't ready.") end
+    if ns.demo then ns.Print("Off in the tour: this opens SkillUp's shopping window.") return end
+    if not SlashCmdList.SKILLUPFOREVER then return ns.Print("SkillUp Forever isn't ready.") end
     -- Its window is part of the game UI, which AltStable's camera view hides.
     if AltStable.IsGameUIHidden and AltStable.IsGameUIHidden() and AltStableSheet then AltStableSheet:Hide() end
     SlashCmdList.SKILLUPFOREVER("shopping")
@@ -80,10 +70,10 @@ end
 function ns.ToggleTracked(line, label)
     if ns.demo then ns.demo.tracked = not ns.demo.tracked return Page.Refresh() end
     local api = ns.API()
-    if not (api and api.SetTracked and api.IsTracked) then return ns.Reply("SkillUp Forever isn't ready.") end
+    if not (api and api.SetTracked and api.IsTracked) then return ns.Print("SkillUp Forever isn't ready.") end
     local on = not api.IsTracked(line)
-    if api.SetTracked(line, on) then ns.Reply(label .. (on and " is on" or " is off") .. " SkillUp's tracker.")
-    else ns.Reply("This character hasn't learned " .. label .. ".") end
+    if api.SetTracked(line, on) then ns.Print(label .. (on and " is on" or " is off") .. " SkillUp's tracker.")
+    else ns.Print("This character hasn't learned " .. label .. ".") end
     Page.RequestRefresh()
 end
 
@@ -172,14 +162,16 @@ local function AddProfession(out, guid, p, me)
     local plan, live, at = ns.Plan(guid, p.line)
     if plan then AddRoute(out, guid, p, plan, live, at)
     elseif me then out[#out + 1] = { note = ns.API() and "SkillUp has no route for it right now." or "SkillUp is still loading." }
-    else out[#out + 1] = { note = "Log in on this character once to see SkillUp's own route here." } end
+    elseif ns.PlayedHere(guid) then out[#out + 1] = { note = "Log in on this character once to see SkillUp's own route here." }
+    else out[#out + 1] = { note = "Not played on this account: SkillUp's own route for it can't be saved here." } end
     if not plan and not capped then AddRecipes(out, guid, p, "Best known recipes now", ns.BestCrafts(p)) end
     local train, grey = ns.Trainable(guid, p)
     if train then
         AddRecipes(out, guid, p, "A trainer teaches it now", train, true)
         if grey > 0 then out[#out + 1] = { note = ("A trainer also teaches it %d grey one%s."):format(grey, grey == 1 and "" or "s") } end
     else
-        out[#out + 1] = { note = ns.Book() and "Open the profession once on this character, so AltStable can read its recipes."
+        out[#out + 1] = { note = ns.Book() and not ns.PlayedHere(guid) and "AltStable hasn't got its recipe list."
+            or ns.Book() and "Open the profession once on this character, so AltStable can read its recipes."
             or "Turn on the Recipe Book in AltStable's Options to see its recipes." }
     end
     local api = me and ns.API()
@@ -239,7 +231,6 @@ end
 function Page.Title(guid)
     local char = ns.Char(guid)
     if not char then return "" end
-    if answer and guid == answerFor and GetTime() < answerUntil then return char.name .. ": |cffffffff" .. answer .. "|r" end
     return char.name .. ": " .. RouteAge(guid)
 end
 
