@@ -3,7 +3,8 @@
 --
 -- A character: { guid, name, class, note = right-hand text, dim = true }
 -- An entry of Sections:
---   { section = "key", text = , right = }          a heading; a click folds it (saved per key)
+--   { section = "key", text = , right = , closed = true }   a heading; a click folds it (saved per key).
+--                                                  closed: folded until the player opens it
 --   { text = , right = , icon = , indent = , r, g, b, tip = fn(tooltip), click = fn(button), link = }
 --   { note = "wrapped text" }                      one plain line, not clickable
 local ADDON_NAME, ns = ...
@@ -20,6 +21,13 @@ function Page.Sections() return {} end
 function Page.Title() return "" end -- fn(guid): the line above the sections
 
 local function Folded() return ns.demo and ns.demo.folded or ns.DB().folded end
+local function IsFolded(key, closed)
+    local saved = Folded()[key]
+    if saved == nil then return closed or false end
+    return saved
+end
+-- True when a section's rows won't be drawn, so its feature file can skip making them.
+function Page.Hides(key, closed) return Page.search == "" and IsFolded(key, closed) end
 
 local function ClassColor(class)
     local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -46,8 +54,9 @@ local function RowClick(row, button)
     if e.link and button == "LeftButton" and IsModifiedClick() then return HandleModifiedItemClick(e.link) end
     if e.guid then return Page.Pick(e.guid) end
     if e.section then
-        local folded = Folded()
-        folded[e.section] = not folded[e.section] or nil
+        local now = not IsFolded(e.section, e.closed)
+        if now == (e.closed or false) then now = nil end -- as it starts out: nothing to save
+        Folded()[e.section] = now
         return Page.Refresh()
     end
     if e.click then e.click(button) end
@@ -95,7 +104,7 @@ local function DrawRow(row, e)
     row.text:SetPoint("RIGHT", row.right, "LEFT", -8, 0)
     row.text:SetText(e.text or e.note or "")
     if e.section then
-        row.text:SetText((Folded()[e.section] and "+ " or "- ") .. e.text)
+        row.text:SetText((IsFolded(e.section, e.closed) and "+ " or "- ") .. e.text)
         row.text:SetTextColor(1, 0.82, 0)
     elseif e.note then row.text:SetTextColor(0.62, 0.62, 0.62)
     else row.text:SetTextColor(e.r or 1, e.g or 1, e.b or 1) end
@@ -198,11 +207,11 @@ end
 
 -- Folded sections drop their rows; a search drops the rows without the text, then the headings left empty.
 local function Visible(entries)
-    local out, folded, hide, head = {}, Folded(), false, nil
+    local out, hide, head = {}, false, nil
     local search = Page.search ~= "" and Page.search or nil
     for _, e in ipairs(entries) do
         if e.section then
-            hide, head = folded[e.section] and not search, e
+            hide, head = not search and IsFolded(e.section, e.closed), e
             if not search then out[#out + 1] = e end
         elseif not hide then
             local hay = search and ((e.text or "") .. " " .. (e.right or "") .. " " .. (e.find or "")):lower()
