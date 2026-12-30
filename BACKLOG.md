@@ -11,4 +11,7 @@ First version, 1.0.0:
 - [x] P2 **7 A row in the Integrations library,** through the Integrations Hub session.
 - [x] P3 **8 CurseForge link in the Integrations library:** sent to the Integrations Hub session on 2026-12-30; it goes out in the next Integrations patch.
 - [x] P1 **9 Freezes of about 3 seconds after a login and in play** on a character with a long route (Perf Tuning, 2026-12-29): ask SkillUp only when it's idle. Fixed in 1.0.1.
-- [ ] P2 **10 Screenshots for the README and the CurseForge gallery:** `/assu demo shots route` and `alt` (TESTING.md 2.5), in the sitting on 2026-12-30. #screenshot-retake
+- [ ] P1 **10 Screenshots for the README and the CurseForge gallery** #screenshot-retake
+  - [ ] 10.1 `route.png`, `alt.png`, `shopping.png` (demo): sitting 2026-12-30 09:30, steps on https://claude.ai/artifact/LRqLKDwswtj3S9vuUXgpTG
+  - [ ] 10.2 Recipe Book lines and the next step on hover (real play, every name cropped or painted out): sitting 2027-01-01 10:10, steps on https://claude.ai/artifact/SzTNTAHfq6Li1PgNvzT9Es
+  - Sitting addons: `Bridge_AltStable_SkillUpForever AltStable AltStableProfessions SkillUpForever !BugGrabber BugSack` (AltStableProfessions is the Recipe Book; companions.js doesn't list it).

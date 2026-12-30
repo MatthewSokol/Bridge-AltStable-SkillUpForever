@@ -32,7 +32,7 @@ Tests: `node tools/test.js` (files, TOC, rules) and `node tools/harness.js tools
 | --- | --- | --- |
 | tab | the tab: characters and sections | none |
 | route | a live route with chances, needs, and what a trainer teaches | `docs/screenshots/route.png` |
-| shopping | tracker switch and shopping list | none |
+| shopping | tracker switch and shopping list | `docs/screenshots/shopping.png` |
 | alt | an alt's saved route, with its age | `docs/screenshots/alt.png` |
 | train | an alt without a saved route | none |
 | book | explains the Recipe Book lines and the hover: AltStable's own pages can't show made-up characters without writing to its data | real play, names hidden |
