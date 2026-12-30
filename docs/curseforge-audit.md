@@ -15,3 +15,10 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Read back from the server after a reload (01:28:44):** every field as approved; the description is identical to the approved text.
 - **Surprises:** none.
 - **Validation:** the public page doesn't exist until CurseForge approves the project and its first file, so the check page comes with the Beta.
+
+## 2026-12-30: 1.0.0 uploaded as a Beta
+
+- **How:** the Release workflow, from tag `v1.0.0` (7858e55), on the user's word in chat ("release the file as beta."), before the screenshots. No page was edited by hand.
+- **Read back from the author pages:** file 10727007, Beta, game version 1.60.1, status Under Review, AltStable and SkillUp Forever required.
+- **Surprise:** the project's two optional relations (Integrations, LagLens) weren't added to the uploaded file. `tools/addon.json` now names them, so the next upload has them.
+- **Validation:** waits for CurseForge's review of the project and the file.
