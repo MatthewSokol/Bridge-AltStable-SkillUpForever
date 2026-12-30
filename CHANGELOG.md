@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
 ### Added
 - **Skill-ups tab in AltStable:** every character's professions in one place: SkillUp Forever's route, what it still needs, its best known recipes and what a trainer teaches it now, with fees and the chance of a skill-up. Also from the right-click menu on a character, and `/assu show [name]`.
 - **Saved routes for alts:** the route of the character you're playing is saved at login and when it changes. An alt shows its last one, with its age, and leaves out the steps it has passed.
@@ -11,3 +13,4 @@
 - **Demo tour:** `/assu demo` walks through the tab with made-up characters. Nothing of it is saved.
 - **Welcome and What's new popups:** once after a fresh install or an upgrade, with a Take the tour button. `/assu whatsnew` shows it again.
 - **LagLens reports:** with LagLens installed, its snapshots show how often the tab redraws and how long the slowest save took. Optional.
+
