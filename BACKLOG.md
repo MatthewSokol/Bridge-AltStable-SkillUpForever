@@ -9,6 +9,6 @@ First version, 1.0.0:
 - [x] P2 **5 For the character being played:** go to a step (waypoint), shopping list, plan trip, track.
 - [x] P2 **6 Demo tour, Welcome and What's new popups, icon, README, tests for each feature.**
 - [x] P2 **7 A row in the Integrations library,** through the Integrations Hub session.
-- [ ] P3 **8 CurseForge link in the Integrations library:** send it to the Integrations Hub session once the project is published.
+- [x] P3 **8 CurseForge link in the Integrations library:** sent to the Integrations Hub session on 2026-12-30; it goes out in the next Integrations patch.
 - [x] P1 **9 Freezes of about 3 seconds after a login and in play** on a character with a long route (Perf Tuning, 2026-12-29): ask SkillUp only when it's idle. Fixed in 1.0.1.
 - [ ] P2 **10 Screenshots for the README and the CurseForge gallery:** `/assu demo shots route` and `alt` (TESTING.md 2.5), in the sitting on 2026-12-30. #screenshot-retake

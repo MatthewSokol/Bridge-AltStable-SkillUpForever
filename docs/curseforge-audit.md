@@ -28,4 +28,4 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **How:** the Release workflow, from tag `v1.0.1` (c087961), on the user's word in chat ("Release as full release.", and 1.0.1 picked as the number). No page was edited by hand.
 - **Overrides:** the 3 days of play and the open release rows; those are in the changelog's known issues and the testing backlog. No screenshots yet.
 - **Before it:** 1.0.0 (Beta, file 10727007) and the project were approved by CurseForge.
-- **Uploaded:** file 10733629, Release, game version 1.60.1, AltStable and SkillUp Forever required, Integrations and LagLens optional.
+- **Uploaded:** file 10733629, Release, approved and public the same day, game version 1.60.1, AltStable and SkillUp Forever required, Integrations and LagLens optional.
