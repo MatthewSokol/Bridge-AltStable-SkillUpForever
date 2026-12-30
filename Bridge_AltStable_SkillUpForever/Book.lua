@@ -56,6 +56,7 @@ local function Place(list)
 end
 
 function ns.AddBookLines(list, row, at)
+    if ns.demo then return end -- the Recipe Book still shows the player's own characters
     local place, who = Place(list), row.focus
     local knows = who and who.known and who.known[row.id]
     if who then
