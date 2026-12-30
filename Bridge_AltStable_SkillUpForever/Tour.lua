@@ -118,15 +118,17 @@ end
 
 -- From /assu demo or a popup's Take the tour.
 function ns.DemoStart() return ns.DemoGo(1) end
-ns.AddCommand("demo", "/assu demo - a short tour with made-up characters (also: demo next, back, off)", function(arg)
+ns.AddCommand("demo", "/assu demo - a short tour with made-up characters (also: demo next, back, off)", function(arg, more)
     if arg == "" then return ns.DemoStart() end
     if arg == "off" or arg == "end" then return ns.DemoEnd() end
     if arg == "next" then return ns.DemoGo((step or 0) + 1) end
     if arg == "back" then return ns.DemoGo((step or 2) - 1) end
-    if arg == "shots" and ns.DemoShots then return ns.DemoShots() end
+    local shots = arg == "shots" and ns.DemoShots
+    if shots and more == "" then return shots() end
     local ids = {}
     for i, s in ipairs(STEPS) do
         if s.id == arg then return ns.DemoGo(i) end
+        if shots and s.id == more then return shots(i) end
         ids[i] = s.id
     end
     ns.Print("Tour steps: " .. table.concat(ids, ", ") .. ". Also: next, back, off.")

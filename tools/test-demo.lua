@@ -97,6 +97,15 @@ SU.Change(); RUN_TIMERS()
 Say("demo off"); RUN_TIMERS()
 EXPECT("the end puts the page back", ns.demo == nil and P.selected == ALT and P.search == "bolt" and P.box:GetText() == "bolt" and not tour:IsShown() and not P.marker:IsShown())
 EXPECT("AltStable's characters are untouched", alts == Dump(AltStableDB))
+-- One command per screenshot, typed with AltStable closed (it hides the chat while it's open).
+AltStableSheet:Hide()
+for id, head in pairs({ route = "Demo Tailor", alt = "Demo Alchemist" }) do
+  Say("demo shots " .. id); RUN_TIMERS()
+  EXPECT("demo shots " .. id .. " shows that shot, unmarked", ns.demo ~= nil and Has(P.head:GetText(), head) and AltStableSheet:IsShown() and not P.marker:IsShown() and not tour:IsShown(), P.head:GetText())
+  AltStableSheet:Hide()
+  EXPECT("closing AltStable ends it", ns.demo == nil)
+end
+EXPECT("an unknown shot lists the steps", Has(Say("demo shots nope"), "tab, route, shopping") and ns.demo == nil)
 local now = Dump(ns.DB())
 EXPECT("nothing of the tour is saved", now:find("DE00000") == nil and mine:gsub("at=%d+", "") == now:gsub("at=%d+", ""))
 Say("demo"); RUN_TIMERS(); AltStableSheet:Hide()

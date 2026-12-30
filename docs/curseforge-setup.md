@@ -27,5 +27,5 @@ Staged with the demo, on any character: every name in the tab is made up. Croppe
 
 | Id | Shot | Steps | Caption |
 | --- | --- | --- | --- |
-| 2.1 | `docs/screenshots/route.png` | `/assu demo route`, `/assu demo shots` | SkillUp's route in AltStable: the next steps, with the chance of a skill-up. |
-| 2.2 | `docs/screenshots/alt.png` | `/assu demo alt`, `/assu demo shots` | An alt's route, saved when you last played it. |
+| 2.1 | `docs/screenshots/route.png` | `/assu demo shots route` | SkillUp's route in AltStable: the next steps, with the chance of a skill-up. |
+| 2.2 | `docs/screenshots/alt.png` | `/assu demo shots alt` | An alt's route, saved when you last played it. |

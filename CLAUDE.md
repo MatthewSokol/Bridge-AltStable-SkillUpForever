@@ -25,7 +25,7 @@ Tests: `node tools/test.js` (files, TOC, rules) and `node tools/harness.js tools
 
 ## Demo
 
-`/assu demo` (Demo.lua data, Tour.lua panel) runs in the real Skill-ups tab. While it runs, everything the bridge reads comes from `ns.demo` (Skill.lua, Plans.lua and `ns.API()` check it), so nothing is added to AltStable's data and nothing is saved. Every action says what it would do instead. `/assu demo shots` (DemoShots.lua, dev only) hides the DEMO label and the panel. Works on any character.
+`/assu demo` (Demo.lua data, Tour.lua panel) runs in the real Skill-ups tab. While it runs, everything the bridge reads comes from `ns.demo` (Skill.lua, Plans.lua and `ns.API()` check it), so nothing is added to AltStable's data and nothing is saved. Every action says what it would do instead. `/assu demo shots` (DemoShots.lua, dev only) hides the DEMO label and the panel; `/assu demo shots route` goes straight to one shot (AltStable hides the chat while it's open). Works on any character.
 
 | Scenario | Shows | Screenshot |
 | --- | --- | --- |

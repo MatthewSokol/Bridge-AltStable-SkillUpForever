@@ -12,7 +12,7 @@ A standing checklist: each unit of work adds its group, so it always holds every
 - [x] 2.2 `/assu show` opens AltStable on Skill-ups with your own professions, and each route matches SkillUp's own Route page [beta] [P1]
 - [x] 2.3 Pick an alt you haven't logged in on since installing: its best known recipes and what a trainer teaches it, with fees, look right [beta] [P1]
 - [x] 2.4 Log in on another character, wait 15 seconds, then pick the first one: its route shows, with its age and the rank it was made at [beta] [P1]
-- [ ] 2.5 Screenshot: `/assu demo route`, then `/assu demo shots`; and the same with `/assu demo alt` [beta] [P1]
+- [ ] 2.5 Screenshot: `/assu demo shots route`, Print Screen, Escape; then `/assu demo shots alt`, Print Screen [beta] [P1]
 
 ## 3 First version: the rest
 

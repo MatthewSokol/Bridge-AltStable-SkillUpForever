@@ -163,7 +163,7 @@ function ns.AddCommand(word, help, fn)
 end
 SLASH_BRIDGEALTSTABLESUF1 = "/assu"
 SlashCmdList.BRIDGEALTSTABLESUF = function(msg)
-    local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)")
+    local cmd, arg, more = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)%s*(%S*)")
     if cmd == "" or cmd == "settings" or cmd == "options" then
         ns.OpenOptions()
     elseif cmd == "status" then
@@ -172,7 +172,7 @@ SlashCmdList.BRIDGEALTSTABLESUF = function(msg)
         if ns.SetChatLevel(arg) then ns.Print("Chat logging: " .. arg)
         else ns.Print("Chat logging is " .. ns.ChatLevel() .. ". Choose off, basic or verbose.") end
     elseif ns.commands[cmd] then
-        ns.commands[cmd](arg)
+        ns.commands[cmd](arg, more)
     elseif cmd == "help" then
         for _, l in ipairs(HELP) do ns.Print(l) end
     else
