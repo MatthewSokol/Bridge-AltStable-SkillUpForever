@@ -4,14 +4,14 @@ A standing checklist: each unit of work adds its group, so it always holds every
 
 ## 1 Automated
 
-- [ ] 1.1 The pipeline's check, test, tryout and verify stages pass `auto executed · after each change` [beta] [P1]
+- [x] 1.1 The pipeline's check, test, tryout and verify stages pass `auto executed · after each change` [beta] [P1]
 
 ## 2 First version: the quick check
 
-- [ ] 2.1 After a full game restart, the Welcome popup shows once, `/assu status` says AltStable, SkillUp Forever and the Recipe Book are ready with no red lines, and there are no Lua errors [beta] [P1]
-- [ ] 2.2 `/assu show` opens AltStable on Skill-ups with your own professions, and each route matches SkillUp's own Route page [beta] [P1]
-- [ ] 2.3 Pick an alt you haven't logged in on since installing: its best known recipes and what a trainer teaches it, with fees, look right [beta] [P1]
-- [ ] 2.4 Log in on another character, wait 15 seconds, then pick the first one: its route shows, with its age and the rank it was made at [beta] [P1]
+- [x] 2.1 After a full game restart, the Welcome popup shows once, `/assu status` says AltStable, SkillUp Forever and the Recipe Book are ready with no red lines, and there are no Lua errors [beta] [P1]
+- [x] 2.2 `/assu show` opens AltStable on Skill-ups with your own professions, and each route matches SkillUp's own Route page [beta] [P1]
+- [x] 2.3 Pick an alt you haven't logged in on since installing: its best known recipes and what a trainer teaches it, with fees, look right [beta] [P1]
+- [x] 2.4 Log in on another character, wait 15 seconds, then pick the first one: its route shows, with its age and the rank it was made at [beta] [P1]
 - [ ] 2.5 Screenshot: `/assu demo route`, then `/assu demo shots`; and the same with `/assu demo alt` [beta] [P1]
 
 ## 3 First version: the rest
