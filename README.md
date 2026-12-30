@@ -55,9 +55,7 @@ The bridge never trains, buys, crafts or sends anything. It shows information, s
 <!-- feature-status:start -->
 ## Feature status
 
-### In Beta
-
-In the Beta version. To get Betas in the CurseForge app, right-click the addon and set its release type to Beta.
+### Released
 
 - **Skill-ups tab in AltStable:** every character's professions in one place: SkillUp Forever's route, what it still needs, its best known recipes and what a trainer teaches it now, with fees and the chance of a skill-up. Also from the right-click menu on a character, and `/assu show [name]`.
 - **Saved routes for alts:** the route of the character you're playing is saved at login and when it changes. An alt shows its last one, with its age, and leaves out the steps it has passed.
