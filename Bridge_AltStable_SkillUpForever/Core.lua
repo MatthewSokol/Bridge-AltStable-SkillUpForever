@@ -46,11 +46,12 @@ end
 
 -- An item's name. When the client hasn't cached it yet, its data is requested (the page redraws on
 -- GET_ITEM_INFO_RECEIVED) and `fallback` shows meanwhile, so a row never reads "item 765" when the
--- caller knows the name (the demo always does).
+-- caller knows the name (the demo always does). Asked for once: each answer redraws the page.
+local asked = {}
 function ns.ItemName(itemID, fallback)
     local name = C_Item.GetItemNameByID(itemID)
     if name then return name end
-    if C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(itemID) end
+    if not asked[itemID] and C_Item.RequestLoadItemDataByID then asked[itemID] = true; C_Item.RequestLoadItemDataByID(itemID) end
     return fallback or ("item " .. itemID)
 end
 
