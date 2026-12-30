@@ -15,5 +15,6 @@
 
 Core.lua
 Skill.lua
+Plans.lua
 Waypoint.lua
 Page.lua

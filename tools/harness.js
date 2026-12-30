@@ -104,6 +104,9 @@ function runScript(script) {
   // ALTSTABLE_ENV: tools/altstable-env.lua, the installed AltStable with made-up characters.
   lua.lua_pushstring(L, to_luastring(fs.readFileSync(path.join(__dirname, "altstable-env.lua"), "utf8")));
   lua.lua_setglobal(L, to_luastring("ALTSTABLE_ENV"));
+  // SKILLUP_FAKE: tools/skillup-fake.lua, an API with SkillUp's documented shapes and made-up answers.
+  lua.lua_pushstring(L, to_luastring(fs.readFileSync(path.join(__dirname, "skillup-fake.lua"), "utf8")));
+  lua.lua_setglobal(L, to_luastring("SKILLUP_FAKE"));
   const pre = [[path.join(__dirname, "wowstub.lua"), "wowstub"]];
   for (const [file, name] of [...pre, [script, path.basename(script)]]) {
     const src = fs.readFileSync(file, "utf8");
