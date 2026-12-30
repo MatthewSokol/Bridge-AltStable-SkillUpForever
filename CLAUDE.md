@@ -19,6 +19,7 @@ Tests: `node tools/test.js` (files, TOC, rules) and `node tools/harness.js tools
 - Read the other addons' data and call their own functions only. Never write to AltStable's saved data or `SkillUpForeverDB`.
 - Every hook checks that the function it wraps exists, and `/assu status` says when one is missing.
 - SkillUp is GPL-3: call its public API (`SkillUpForever.API`), never copy its code or data into this repo.
+- Its `Professions`, `ShoppingList`, `Navigate` and `ShoppingTrip` plan every route in one frame (3 seconds, with a long one): never call them unless `ns.SkillUpIdle()`; reads go through `ns.Ask` (Plans.lua, `tools/test-busy.lua`).
 - Its route, shopping list and tracking cover only the logged-in character; an alt shows the plan saved at its last login, with its age.
 - Trainers and places belong to the What's Training? bridge: when `Bridge_AltStable_WhatsTraining` is loaded, this one doesn't repeat them.
 - Nothing trains, buys or crafts. No real character, guild or realm names anywhere in the repo.
