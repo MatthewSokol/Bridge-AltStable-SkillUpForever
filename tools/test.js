@@ -2,7 +2,7 @@
 //   1. every file the TOC lists exists, and every .lua file is listed;
 //   2. it follows the Integrations bridge pattern;
 //   3. the rules in CLAUDE.md that a text search can check: other addons' data, the tour, the popups;
-//   4. the installed SkillUp Forever still has the API calls the bridge makes (skipped when it isn't installed).
+//   4. the installed SkillUp Forever still has the API calls the bridge makes (skipped when it isn't installed, and on GitHub).
 const fs = require("fs");
 const path = require("path");
 
@@ -67,6 +67,7 @@ test("What's new: versions descending, X.Y.Z, lines of 90 characters or less", (
 });
 const { execFileSync } = require("child_process");
 test("the installed SkillUp Forever has the API the bridge calls", () => {
+  if (process.env.GITHUB_ACTIONS) return console.log("       (skipped: no game on GitHub; the local run checks it)");
   const out = execFileSync(process.execPath, [path.join(__dirname, "harness.js"), "--addon-text", "SkillUpForever"], { encoding: "utf8", maxBuffer: 1 << 28 });
   if (!out.trim()) return console.log("       (skipped: SkillUp Forever isn't installed)");
   for (const fn of ["Professions", "Navigate", "ShoppingList", "ShoppingTrip", "IsTracked", "SetTracked", "RecipeRequirement", "RecipeSkill", "RecipeSources", "Subscribe"]) {
