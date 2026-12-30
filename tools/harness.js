@@ -118,6 +118,11 @@ function runScript(script) {
   }
 }
 
+// --addon-text <folder>: the installed addon's code on stdout, for tools/test.js to look things up in.
+if (process.argv[2] === "--addon-text") {
+  fs.writeSync(1, addonFiles(process.argv[3] || "").files.filter((f) => /\bAPI[.:]\w/.test(f.src)).map((f) => f.src).join("\n"));
+  process.exit(0);
+}
 const scripts = process.argv.slice(2);
 if (!scripts.length) { console.error("usage: node tools/harness.js <smoke script>..."); process.exit(2); }
 scripts.forEach(runScript);

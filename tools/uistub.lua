@@ -175,6 +175,7 @@ function CreateFrame(kind, name, parent, template)
   local f = new(kind, parent, name)
   all[#all + 1] = f
   if template and template:find("SearchBox") then f.Instructions = new("FontString", f) end
+  if template and template:find("BasicFrameTemplate") then f.TitleText = new("FontString", f) end
   if kind == "Slider" or kind == "CheckButton" then
     for _, k in ipairs({ "Low", "High", "Text" }) do f[k] = new("FontString", f) end
     f.text = f.Text
