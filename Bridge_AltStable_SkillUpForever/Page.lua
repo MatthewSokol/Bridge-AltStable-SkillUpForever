@@ -6,7 +6,7 @@
 --   { section = "key", text = , right = , closed = true }   a heading; a click folds it (saved per key).
 --                                                  closed: folded until the player opens it
 --   { text = , right = , icon = , indent = , r, g, b, tip = fn(tooltip), click = fn(button), link = }
---   { note = "wrapped text" }                      one plain line, not clickable
+--   { note = "text" }                              one plain line, not clickable; hovering shows all of one cut short
 local ADDON_NAME, ns = ...
 local Page = { selected = nil, search = "" }
 ns.Page = Page
@@ -39,9 +39,10 @@ end
 local function RowEnter(row)
     local e = row.entry
     if row.hover then row.hover:SetShown(e ~= nil and (e.click ~= nil or e.section ~= nil or e.guid ~= nil)) end
-    if not (e and e.tip) then return end
+    local cut = e and e.note and not e.tip and row.text.IsTruncated and row.text:IsTruncated()
+    if not (e and (e.tip or cut)) then return end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-    e.tip(GameTooltip)
+    if cut then GameTooltip:SetText(e.note, 1, 1, 1, 1, true) else e.tip(GameTooltip) end
     GameTooltip:Show()
 end
 local function RowLeave(row)
@@ -112,7 +113,8 @@ local function DrawRow(row, e)
     else row.fill:SetColorTexture(1, 1, 1, e.section and 0.07 or 0) end
     row:SetAlpha(e.dim and 0.55 or 1)
     if GameTooltip:IsOwned(row) then -- the row under the cursor shows something else now
-        if e.tip then RowEnter(row) else GameTooltip:Hide() end
+        GameTooltip:Hide()
+        RowEnter(row)
     end
 end
 
@@ -173,6 +175,7 @@ local function Build(mainFrame)
         AltStable.ApplyBGOnly(panel, bg[1], bg[2], bg[3], bg[4])
     end
     panel:Hide()
+    panel:SetScript("OnShow", function() Page.Refresh() end) -- also when AltStable opens again on this tab
     Page.panel = panel
 
     local box = CreateFrame("EditBox", nil, panel, "SearchBoxTemplate")
@@ -225,9 +228,10 @@ local function Visible(entries)
     return out
 end
 
--- Draws again. Cheap enough for a click; events go through RequestRefresh.
+-- Draws again. Cheap enough for a click; events go through RequestRefresh. A closed AltStable keeps its tab active, so
+-- it's what can be seen that counts.
 function Page.Refresh()
-    if not (panel and Page.active) then return end
+    if not (panel and Page.active and panel:IsVisible()) then return end
     local chars, found = {}, false
     for _, c in ipairs(Page.Chars()) do
         local r, g, b = ClassColor(c.class)
@@ -242,7 +246,7 @@ function Page.Refresh()
 end
 local queued
 function Page.RequestRefresh()
-    if queued or not Page.active then return end
+    if queued or not (Page.active and panel and panel:IsVisible()) then return end
     queued = true
     C_Timer.After(0.1, function() queued = nil; Page.Refresh() end)
 end
