@@ -5,6 +5,8 @@
   "relations": {
     "$doc": "CurseForge slugs listed on every uploaded file: requiredDependency, optionalDependency, embeddedLibrary, tool or incompatible.",
     "altstable": "requiredDependency",
-    "skillup-forever": "requiredDependency"
+    "skillup-forever": "requiredDependency",
+    "integrations": "optionalDependency",
+    "laglens-lag-snapshot-recorder": "optionalDependency"
   }
 }
