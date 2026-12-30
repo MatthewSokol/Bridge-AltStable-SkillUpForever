@@ -2,6 +2,8 @@
 
 ## 1 The project
 
+Created 2026-12-30: project **1918064**, https://www.curseforge.com/wow/addons/integration-altstable-skillup-forever (not public until its first file is approved). The ID is in the TOC.
+
 | Field | Value |
 | --- | --- |
 | 1.1 Name | Integration: AltStable + SkillUp Forever |

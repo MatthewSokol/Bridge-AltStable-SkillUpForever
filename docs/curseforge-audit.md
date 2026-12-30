@@ -1,0 +1,17 @@
+# CurseForge audit
+
+Every change made to this project's CurseForge pages through the browser: the plan, the backup, the approvals, what was done and the review. Append only; entries are kept at least 2 weeks.
+
+## 2026-12-30: project created (project 1918064)
+
+- **Plan:** https://claude.ai/artifact/GZdQoMxEgsnjrFGxjf86Vv, rows 1.1-1.11.
+- **Approved:** all 11 rows ticked with their shown content and Proceed clicked at 2026-12-30T01:24:37Z; confirmed in chat ("setup page ticked. proceed.").
+- **Backup:** none needed: a new project.
+- **Done (01:25 to 01:29 UTC):**
+  - 1.10 GitHub repo made public, after a second scan of its files, full history and PRs for real names, emails, paths and keys: nothing found.
+  - 1.1-1.8 Project created at 01:26:27: name, slug `integration-altstable-skillup-forever`, logo, summary, Professions only, comments on, MIT, third-party distribution allowed, the README as description.
+  - 1.9 Default relations: AltStable (1708797) and SkillUp Forever (1705762) Required; Integrations (1885182) and LagLens (1888231) Optional.
+  - 1.11 GitHub social link and source; automatic packaging off.
+- **Read back from the server after a reload (01:28:44):** every field as approved; the description is identical to the approved text.
+- **Surprises:** none.
+- **Validation:** the public page doesn't exist until CurseForge approves the project and its first file, so the check page comes with the Beta.
