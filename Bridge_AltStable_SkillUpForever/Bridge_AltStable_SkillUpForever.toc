@@ -21,8 +21,10 @@ Page.lua
 Tab.lua
 Book.lua
 Cells.lua
+Reports.lua
 Demo.lua
 Tour.lua
 #@do-not-package@
 DemoShots.lua
 #@end-do-not-package@
+WhatsNew.lua

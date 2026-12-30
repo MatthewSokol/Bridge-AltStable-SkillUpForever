@@ -140,6 +140,7 @@ ev:SetScript("OnEvent", function(_, event)
     end)
 end)
 
+function ns.SlowestSave() return worst end
 ns.features[#ns.features + 1] = function()
     local n = 0
     for _ in pairs(ns.DB().chars) do n = n + 1 end
