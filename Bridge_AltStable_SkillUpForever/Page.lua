@@ -206,7 +206,24 @@ local function Build(mainFrame)
     Page.marker = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     Page.marker:SetPoint("BOTTOMRIGHT", -PAD - 16, PAD)
     Page.marker:SetText("|cffff3333DEMO|r")
+    local note = CreateFrame("Frame", nil, panel)
+    note:SetPoint("BOTTOMLEFT", PAD + LIST_W + 10, PAD)
+    note:SetPoint("BOTTOMRIGHT", -PAD, PAD)
+    note:SetHeight(24)
+    note:SetFrameLevel(panel:GetFrameLevel() + 20)
+    local fill = note:CreateTexture(nil, "BACKGROUND")
+    fill:SetAllPoints()
+    fill:SetColorTexture(0.1, 0.14, 0.2, 0.96)
+    note.text = note:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    note.text:SetPoint("LEFT", 8, 0)
+    note.text:SetPoint("RIGHT", -8, 0)
+    note.text:SetJustifyH("LEFT")
+    note:Hide()
+    Page.note = note
 end
+
+-- What a search looks through: the words shown, without prices (coins are pictures with names) and color codes.
+local function Plain(s) return (s:gsub("%S*|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 
 -- Folded sections drop their rows; a search drops the rows without the text, then the headings left empty.
 local function Visible(entries)
@@ -217,7 +234,7 @@ local function Visible(entries)
             hide, head = not search and IsFolded(e.section, e.closed), e
             if not search then out[#out + 1] = e end
         elseif not hide then
-            local hay = search and ((e.text or "") .. " " .. (e.right or "") .. " " .. (e.find or "")):lower()
+            local hay = search and Plain((e.text or "") .. " " .. (e.right or "") .. " " .. (e.find or "")):lower()
             if not search or (not e.note and hay:find(search, 1, true)) then
                 if search and head then out[#out + 1] = head; head = nil end
                 out[#out + 1] = e
@@ -249,6 +266,17 @@ function Page.RequestRefresh()
     if queued or not (Page.active and panel and panel:IsVisible()) then return end
     queued = true
     C_Timer.After(0.1, function() queued = nil; Page.Refresh() end)
+end
+
+-- A chat line, shown at the bottom of the tab for a few seconds while AltStable hides the chat with the game's UI.
+local notes = 0
+function Page.Notice(msg)
+    if not (Page.active and Page.note and AltStable.IsGameUIHidden and AltStable.IsGameUIHidden()) then return end
+    notes = notes + 1
+    local mine = notes
+    Page.note.text:SetText(msg)
+    Page.note:Show()
+    C_Timer.After(6, function() if mine == notes then Page.note:Hide() end end)
 end
 
 function Page.Pick(guid)
