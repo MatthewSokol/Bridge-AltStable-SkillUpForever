@@ -6,6 +6,9 @@
 - **Freezes of about 3 seconds** after a login and during play, on a character with a long route: the bridge now waits until SkillUp Forever has finished planning. Until then you see the last route, and clicks on a step ask you to wait.
 - A click on a step no longer sets the wrong waypoint after the route has changed.
 
+### Known issues
+- Released without a full check in game of: the Recipe Book lines, the next step on hover, the right-click menu entry, waypoints, the tracker switch, the shopping list and trip, the demo tour's last steps, and playing next to the What's Training? bridge or Addon Mender's recipe links.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added

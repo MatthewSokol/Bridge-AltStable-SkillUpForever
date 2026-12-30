@@ -10,4 +10,5 @@ First version, 1.0.0:
 - [x] P2 **6 Demo tour, Welcome and What's new popups, icon, README, tests for each feature.**
 - [x] P2 **7 A row in the Integrations library,** through the Integrations Hub session.
 - [ ] P3 **8 CurseForge link in the Integrations library:** send it to the Integrations Hub session once the project is published.
-- [ ] P1 **9 Freezes of about 3 seconds after a login and in play** on a character with a long route (Perf Tuning, 2026-12-29): ask SkillUp only when it's idle. Fixed on `fix/skillup-freeze`; waits for a play test, then ships as the 1.0.1 Beta. 1.0.0 is not promoted to Release with this in it.
+- [x] P1 **9 Freezes of about 3 seconds after a login and in play** on a character with a long route (Perf Tuning, 2026-12-29): ask SkillUp only when it's idle. Fixed in 1.0.1.
+- [ ] P2 **10 Screenshots for the README and the CurseForge gallery:** `/assu demo shots route` and `alt` (TESTING.md 2.5), in the sitting on 2026-12-30. #screenshot-retake
