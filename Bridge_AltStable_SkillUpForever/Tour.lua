@@ -48,7 +48,8 @@ local function Button(text, x, fn)
 end
 local function Panel()
     if panel then return panel end
-    panel = CreateFrame("Frame", "BridgeAltStableSUFTour", UIParent, "BackdropTemplate")
+    -- No parent: AltStable's camera view hides the game UI, and everything under UIParent with it.
+    panel = CreateFrame("Frame", "BridgeAltStableSUFTour", nil, "BackdropTemplate")
     panel:SetSize(300, 150); panel:SetFrameStrata("DIALOG"); panel:SetClampedToScreen(true)
     panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 } })
@@ -68,6 +69,8 @@ local function Panel()
 end
 
 local function Place()
+    panel:SetScale(UIParent:GetEffectiveScale())
+    panel:Raise()
     if panel.moved then return end
     panel:ClearAllPoints()
     if AltStableSheet and AltStableSheet:IsShown() then panel:SetPoint("TOPLEFT", AltStableSheet, "TOPRIGHT", 8, 0)

@@ -79,7 +79,7 @@ local function CreatePopup()
     Button("Take the tour", -66, function() popup:Hide(); ns.DemoStart() end)
     Button("Close", 66, function() popup:Hide() end)
     popup:SetScript("OnHide", function()
-        if pending then BridgeAltStableSUFDB.lastSeenVersion = pending; pending = nil end
+        if pending then BridgeAltStableSUFDB.lastSeenVersion, BridgeAltStableSUFDB.welcome = pending, nil; pending = nil end
     end)
 end
 
@@ -126,7 +126,10 @@ function ns.WhatsNewShow(forced)
     if popup and popup:IsShown() then return end
     local last = db.lastSeenVersion
     if last and ns.CompareVersions(last, running) >= 0 then return end
-    if ns.freshInstall and not last then return Show("welcome", nil, nil, running) end
+    if (ns.freshInstall or db.welcome) and not last then
+        db.welcome = true -- until it's closed: a reload before that shows it again, not What's new
+        return Show("welcome", nil, nil, running)
+    end
     local lines, more = ns.WhatsNewLines(last, running)
     if #lines == 0 then db.lastSeenVersion = running; return end
     Show("whatsnew", lines, more, running)

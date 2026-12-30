@@ -25,7 +25,10 @@ local function Has(text, what) return text:find(what, 1, true) ~= nil end
 local popup = BridgeAltStableSUFWhatsNew
 EXPECT("a fresh install gets the Welcome popup, once", popup and popup:IsShown() and popup.heading:GetText() == "Welcome")
 EXPECT("the version is seen only when it closes", ns.DB().lastSeenVersion == nil)
+ns.freshInstall = false;
+EXPECT("a reload before that shows Welcome again", ns.DB().welcome == true)
 popup:Hide()
+EXPECT("closing it clears that", ns.DB().welcome == nil)
 EXPECT("closing it saves the version", ns.DB().lastSeenVersion == "1.0.0", ns.DB().lastSeenVersion)
 ns.WhatsNewShow(false)
 EXPECT("and it stays away", not popup:IsShown())
@@ -50,6 +53,7 @@ local function Rows()
   return table.concat(out, "\n")
 end
 EXPECT("/assu demo opens the tab on a made-up character", P.active and tour:IsShown() and P.head:GetText() == "Demo Tailor: SkillUp's route, live", P.head:GetText())
+EXPECT("the panel isn't under the game UI, which AltStable's camera view hides", tour:GetParent() == nil)
 EXPECT("marked DEMO", P.marker:IsShown())
 EXPECT("only made-up characters are listed", #P.left.data == 3 and P.left.data[1].text == "Demo Tailor")
 local rows = Rows()
@@ -72,6 +76,8 @@ RUN_TIMERS()
 EXPECT("no click or command acts", acted == Dump(SU.nav) .. tostring(SU.trip) .. tostring(SU.slash) .. Dump(SU.tracked))
 EXPECT("no click leaves the tab", P.active and ns.demo ~= nil)
 EXPECT("a name of a real character isn't found", Has(Say("show brina"), "no character"))
+local clock = GetTime
+GetTime = function() return clock() + 60 end
 local seen = {}
 for i = 1, 7 do
   Say("demo " .. ({ "tab", "route", "shopping", "alt", "train", "book", "done" })[i]); RUN_TIMERS()
