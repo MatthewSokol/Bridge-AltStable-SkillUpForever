@@ -8,7 +8,7 @@ Bridges follow the Integrations pattern (sibling repo `Integrations`, README "Fo
 
 Follow the `wow-mod-dev` skill after every edit. Debug: `/assu log verbose`, `/assu status`. Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill.
 
-Tests: `node tools/test.js` (files and TOC) and `node tools/harness.js tools/smoke.lua` (fengari; runs the installed AltStable's own code with made-up characters; once: `cd tools && npm install`).
+Tests: `node tools/test.js` (files, TOC, rules) and `node tools/harness.js tools/<smoke|test-*>.lua` (fengari; runs the installed AltStable's own code with made-up characters, and `tools/skillup-fake.lua` for SkillUp's API; once: `cd tools && npm install`).
 
 `Page.lua` (the tab in AltStable: characters at the left, foldable sections at the right) and `Waypoint.lua` are the same in Bridge-AltStable-SkillUpForever and Bridge-AltStable-WhatsTraining: tell the other bridge's session about a fix to either.
 
@@ -25,4 +25,14 @@ Tests: `node tools/test.js` (files and TOC) and `node tools/harness.js tools/smo
 
 ## Demo
 
-Not built yet (backlog 6).
+`/assu demo` (Demo.lua data, Tour.lua panel) runs in the real Skill-ups tab. While it runs, everything the bridge reads comes from `ns.demo` (Skill.lua, Plans.lua and `ns.API()` check it), so nothing is added to AltStable's data and nothing is saved. Every action says what it would do instead. `/assu demo shots` (DemoShots.lua, dev only) hides the DEMO label and the panel. Works on any character.
+
+| Scenario | Shows | Screenshot |
+| --- | --- | --- |
+| tab | the tab: characters and sections | none |
+| route | a live route with chances, needs, and what a trainer teaches | `docs/screenshots/route.png` |
+| shopping | tracker switch and shopping list | none |
+| alt | an alt's saved route, with its age | `docs/screenshots/alt.png` |
+| train | an alt without a saved route | none |
+| book | explains the Recipe Book lines and the hover: AltStable's own pages can't show made-up characters without writing to its data | real play, names hidden |
+| done | how to start for real | none |
