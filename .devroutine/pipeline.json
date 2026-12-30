@@ -21,7 +21,8 @@
       "node tools/harness.js tools/test-plans.lua",
       "node tools/harness.js tools/test-tab.lua",
       "node tools/harness.js tools/test-book.lua",
-      "node tools/harness.js tools/test-demo.lua"
+      "node tools/harness.js tools/test-demo.lua",
+      "node tools/harness.js tools/test-busy.lua"
     ],
     "tryout": [
       "node \"{skills}/wow-mod-dev/scripts/install.js\" Bridge_AltStable_SkillUpForever"
@@ -36,7 +37,8 @@
       "node tools/harness.js tools/test-plans.lua",
       "node tools/harness.js tools/test-tab.lua",
       "node tools/harness.js tools/test-book.lua",
-      "node tools/harness.js tools/test-demo.lua"
+      "node tools/harness.js tools/test-demo.lua",
+      "node tools/harness.js tools/test-busy.lua"
     ],
     "package": [
       "powershell -NoProfile -ExecutionPolicy Bypass -File package.ps1 -Version {version}"

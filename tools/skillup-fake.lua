@@ -52,4 +52,14 @@ SkillUpForever = { API = {
   end,
 } }
 SlashCmdList.SKILLUPFOREVER = function(msg) SU.slash = msg end
+-- SkillUp plans in the background after a login or a change, about 2 ms a frame, while SU.busy is on. A slow call made
+-- then plans the rest in that frame: SU.frozen counts them.
+Enum = Enum or {}
+Enum.AddOnProfilerMetric = { RecentAverageTime = 1 }
+C_AddOnProfiler = { IsEnabled = function() return not SU.noProfiler end, GetAddOnMetric = function(name) return name == "SkillUpForever" and SU.busy and 2.1 or 0.03 end }
+SU.frozen = 0
+for _, name in ipairs({ "Professions", "ShoppingList", "ShoppingTrip", "Navigate" }) do
+  local call = SkillUpForever.API[name]
+  SkillUpForever.API[name] = function(...) if SU.busy then SU.frozen = SU.frozen + 1 end return call(...) end
+end
 function SU.Change() for _, fn in ipairs(SU.subs) do fn({ professions = true, shopping = true }) end end

@@ -8,6 +8,42 @@ local FIRST, QUIET, APART = 8, 5, 60 -- seconds: after login, after a change, an
 local TRIES = 10 -- for the first save, while SkillUp still loads
 local dirty, queued, savedAt, worst, tries = true, false, nil, 0, 0
 
+-- SkillUp plans its tracked routes in the background: 2 ms a frame, for a minute or more after a login or a change. Its
+-- Professions, ShoppingList, Navigate and ShoppingTrip drop that and plan every route in the frame that asks: 3 seconds,
+-- with one long route. So nothing asks before SkillUp is idle again: QUIET seconds since its last report, and its own
+-- time per frame back down. Until then its last answer shows. That time is an average of 60 frames, so just after a
+-- login it says nothing yet: LOGIN seconds pass first, whatever SkillUp reports meanwhile.
+local LOGIN, BUSY_MS, UNSEEN = 60, 1, 180 -- seconds; its time per frame while it plans; seconds when that isn't measured
+local reportedAt = 0
+function ns.SkillUpIdle()
+    if ns.demo then return true end
+    local since = GetTime() - reportedAt
+    local P, metric = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric
+    if not (P and P.GetAddOnMetric and metric) or (P.IsEnabled and not P.IsEnabled()) then return since >= UNSEEN end
+    return since >= QUIET and (P.GetAddOnMetric("SkillUpForever", metric.RecentAverageTime) or 0) < BUSY_MS
+end
+local SLOW = 100 -- ms
+local answers, stale, notBefore, cost = {}, {}, 0, nil
+-- The answer of one of SkillUp's slow calls, and whether it's today's. Asked again once SkillUp has changed and is idle.
+-- A long route it doesn't track is never planned ahead, so it's slow even then: after N ms, nothing asks for N seconds,
+-- nor in the first N seconds of that character's next login.
+function ns.Ask(key, call)
+    if ns.demo then return call(), true end
+    if (answers[key] == nil or stale[key]) and GetTime() >= notBefore and ns.SkillUpIdle() then
+        local started = debugprofilestop()
+        local ok, answer, why = pcall(call)
+        local took = debugprofilestop() - started
+        worst = math.max(worst, took)
+        cost = took > SLOW and math.floor(took) or nil
+        notBefore = GetTime() + (cost or 0)
+        if not ok or answer == nil then return nil, false, tostring(ok and why or answer) end
+        answers[key], stale[key] = answer, nil
+    end
+    return answers[key], answers[key] ~= nil and not stale[key], "SkillUp is still planning"
+end
+-- Whether the route on show is today's. The number of a step only means something to SkillUp while it is.
+function ns.RouteFresh() return ns.demo ~= nil or (answers.professions ~= nil and not stale.professions) end
+
 local function Pick(from, ...)
     local out = {}
     for _, k in ipairs({ ... }) do out[k] = from[k] end
@@ -41,33 +77,25 @@ function ns.CopyPlan(entry)
     return out
 end
 
--- One answer serves everything drawn in the same frame: SkillUp copies its whole route for each one.
-local live, liveAt, liveOf
-function ns.ForgetLive() live = nil end
 local function Read(api)
-    if live and liveAt == GetTime() and liveOf == api then return live end
-    local ok, list, why = pcall(api.Professions, { steps = STEPS, recipes = CRAFTS })
-    if not ok then return nil, tostring(list) end
-    live, liveAt, liveOf = list, GetTime(), api
-    return list, why
+    return ns.Ask("professions", function() return api.Professions({ steps = STEPS, recipes = CRAFTS }) end)
 end
 
 -- Saves the played character's plan. True when it did.
 function ns.SavePlans()
     local api, guid = ns.API(), UnitGUID("player")
     if ns.demo or not (api and api.Professions and guid) then return false end
-    local started = debugprofilestop()
-    local list, why = Read(api)
+    local list, fresh, why = Read(api)
     -- An empty list this early can mean the game hasn't said what the character has: the last plan stays.
-    if not list or #list == 0 then
+    if not (list and fresh) or #list == 0 then
+        if list and #list == 0 then stale.professions = true end -- so the next try asks again
         ns.Log("verbose", "No plan to save: " .. (why or "no profession SkillUp plans for") .. ".")
         return false
     end
     local profs = {}
     for _, entry in ipairs(list) do profs[entry.skillLineID] = ns.CopyPlan(entry) end
-    ns.DB().chars[guid] = { at = time(), profs = profs }
+    ns.DB().chars[guid] = { at = time(), profs = profs, cost = cost }
     dirty, savedAt = false, GetTime()
-    worst = math.max(worst, debugprofilestop() - started)
     ns.Log("verbose", ("Saved the plan of %d profession(s)."):format(#list))
     return true
 end
@@ -80,6 +108,7 @@ local function Queue(delay)
         queued = false
         if not dirty then return end
         if InCombatLockdown() or ns.demo then return Queue(15) end
+        if not ns.SkillUpIdle() then return Queue(QUIET) end
         if ns.SavePlans() or savedAt or tries >= TRIES then return end
         tries = tries + 1
         Queue(30)
@@ -89,11 +118,22 @@ end
 -- One subscription to SkillUp for the whole bridge: ns.OnSkillUp(fn) runs after each change.
 local listeners = {}
 function ns.OnSkillUp(fn) listeners[#listeners + 1] = fn end
+local watching
+local function WhenIdle() -- what's open is drawn again with the new answer, once there is one
+    if watching then return end
+    watching = true
+    C_Timer.After(1, function()
+        watching = false
+        if not ns.SkillUpIdle() then return WhenIdle() end
+        for _, fn in ipairs(listeners) do fn() end
+    end)
+end
 local function Changed()
-    ns.ForgetLive()
-    dirty = true
+    reportedAt, dirty = math.max(reportedAt, GetTime()), true
+    for key in pairs(answers) do stale[key] = true end
     Queue(savedAt and math.max(QUIET, APART - (GetTime() - savedAt)) or FIRST)
-    for _, fn in ipairs(listeners) do fn() end
+    for _, fn in ipairs(listeners) do fn() end -- ranks and chances follow at once, along the last route
+    WhenIdle()
 end
 
 -- The plan to show: the live one for the character being played, else the saved one.
@@ -138,11 +178,15 @@ ev:SetScript("OnEvent", function(_, event)
         return
     end
     ns.DropForgotten()
+    reportedAt = GetTime() + LOGIN - QUIET -- it plans every tracked route after a login
+    local mine = ns.DB().chars[UnitGUID("player")]
+    notBefore = GetTime() + (mine and mine.cost or 0)
     ns.WhenSkillUp(function(api)
         if not api then return ns.Problem("SkillUp Forever's API didn't load: no routes. Update SkillUp Forever.") end
         if type(api.Professions) ~= "function" then return ns.Problem("SkillUp Forever has no route list: update it.") end
         if api.Subscribe then api.Subscribe(Changed) else ns.Problem("SkillUp Forever doesn't report changes: plans save at login only.") end
         Queue(FIRST)
+        WhenIdle()
     end)
 end)
 
@@ -150,5 +194,5 @@ function ns.SlowestSave() return worst end
 ns.features[#ns.features + 1] = function()
     local n = 0
     for _ in pairs(ns.DB().chars) do n = n + 1 end
-    return ("Saved routes: %d character(s), the slowest save took %.1f ms"):format(n, worst)
+    return ("Saved routes: %d character(s), SkillUp's slowest answer took %.1f ms"):format(n, worst)
 end

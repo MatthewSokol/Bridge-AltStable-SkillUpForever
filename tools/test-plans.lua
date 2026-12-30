@@ -6,7 +6,7 @@ BEFORE_LOAD = function()
 end
 local ns = ALTSTABLE()
 local saved = ns.DB().chars[ME]
-EXPECT("the plan is saved after login", saved and saved.at == NOW and saved.profs[197] and saved.profs[197].rank == 62)
+EXPECT("the plan is saved after login", saved and saved.at > 1000000 and saved.at <= NOW and saved.profs[197] and saved.profs[197].rank == 62)
 EXPECT("with its steps, crafts and what's missing", #saved.profs[197].steps == 4 and #saved.profs[197].crafts == 2
   and #saved.profs[197].needs == 1 and saved.profs[197].needs[1].itemID == 2996)
 EXPECT("a craft step knows its ranks", saved.profs[197].steps[2].to == 75 and saved.profs[197].steps[1].to == nil)
@@ -46,7 +46,7 @@ EXPECT("steps behind the rank drop out", #ns.StepsLeft(plan, 62) == 4 and #ns.St
 EXPECT("past the route nothing is left", #ns.StepsLeft(plan, 90) == 0)
 
 -- Leaving the game saves the last points, without waiting for the next save.
-SU.professions[1].rank = 72; SU.Change(); FIRE("PLAYER_QUITING")
+SU.professions[1].rank = 72; SU.Change(); NOW = NOW + 6; FIRE("PLAYER_QUITING")
 EXPECT("quitting saves what changed", ns.DB().chars[ME].profs[197].rank == 72)
 SU.professions[1].rank = 70; SU.Change(); FIRE("PLAYER_CAMPING"); RUN_TIMERS()
 

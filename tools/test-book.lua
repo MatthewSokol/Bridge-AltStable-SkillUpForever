@@ -63,9 +63,9 @@ SU.fees = {}
 local redraws, request = 0, at.RequestRefresh
 at.RequestRefresh = function(...) redraws = redraws + 1; return request(...) end
 SU.Change(); RUN_TIMERS()
-EXPECT("a change in SkillUp redraws the open Recipe Book", redraws == 1, redraws)
+EXPECT("a change in SkillUp redraws the open Recipe Book, at once and when it's idle", redraws == 2, redraws)
 AltStableSheet:Hide(); SU.Change(); RUN_TIMERS()
-EXPECT("but not a closed one", redraws == 1 and at.isActive, redraws)
+EXPECT("but not a closed one", redraws == 2 and at.isActive, redraws)
 at.RequestRefresh = request; AltStableSheet:Show()
 
 ------------------------------------------------------------ the profession cells

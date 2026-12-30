@@ -190,13 +190,16 @@ function FIRE(event, ...)
   end
 end
 local timers = {}
-local function After(d, fn) timers[#timers + 1] = fn end
+local delays = {}
+local function After(d, fn) timers[#timers + 1] = fn; delays[#timers] = d or 0 end
 C_Timer = { After = After, NewTimer = function(d, fn)
   local t = {}; After(d, function() if not t.off then fn(t) end end); function t:Cancel() self.off = true end; return t
 end, NewTicker = function() return { Cancel = function() end } end }
 function RUN_TIMERS(rounds)
   for _ = 1, rounds or 6 do
-    local now = timers; timers = {}
+    local now, wait = timers, 0
+    for _, d in ipairs(delays) do wait = math.max(wait, d) end
+    timers, delays, NOW = {}, {}, NOW + wait
     for _, fn in ipairs(now) do
       local ok, err = xpcall(fn, debug.traceback)
       if not ok then print("ERROR in timer: " .. err) end

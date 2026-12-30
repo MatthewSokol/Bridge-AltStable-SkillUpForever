@@ -41,9 +41,16 @@ local function Tip(text, itemID, lines)
 end
 
 ---------------------------------------------------------------- going places
+-- A click that would make SkillUp plan every route in one frame waits for its own planning instead.
+local function StillPlanning()
+    if ns.SkillUpIdle() then return false end
+    ns.Print("SkillUp is still planning your routes: try again in a minute.")
+    return true
+end
 -- SkillUp's waypoint for one step of the played character's route.
 function ns.GoToStep(line, index, text)
     if ns.demo then ns.Print("Off in the tour: this sets a waypoint for \"" .. text .. "\".") return end
+    if StillPlanning() then return end
     local api = ns.API()
     local ok, done = pcall(function() return api.Navigate(line, index) end)
     if ok and done then ns.Print("Waypoint set: " .. text .. ".")
@@ -54,6 +61,7 @@ function ns.PlanTrip(line)
     if ns.demo then ns.Print("Off in the tour: this plans a trip to the vendors on the list.") return end
     local api = ns.API()
     if not (api and api.ShoppingTrip) then return ns.Print("SkillUp Forever isn't ready.") end
+    if StillPlanning() then return end
     -- It says in chat what it did; false: no stop with a known place, or a waypoint to the first one only.
     if api.ShoppingTrip(line) then ns.Print("Trip planned.")
     else ns.Print("SkillUp couldn't plan the whole trip: chat says why.") end
@@ -100,7 +108,10 @@ local function StepRow(guid, p, s, index, live)
     end
     if live and s.nav then
         hint[#hint + 1] = "Click: set a waypoint"
-        row.click = function() ns.GoToStep(p.line, index, row.text) end
+        row.click = function()
+            if ns.RouteFresh() then return ns.GoToStep(p.line, index, row.text) end
+            if not StillPlanning() then ns.Print("Your route has changed since: /assu go finds its next stop.") end
+        end
     elseif s.spellID then
         hint[#hint + 1] = "Click: open it in the Recipe Book"
         row.click = RecipeClick(guid, p.line, s.spellID)
@@ -161,7 +172,9 @@ local function AddProfession(out, guid, p, me)
     end
     local plan, live, at = ns.Plan(guid, p.line)
     if plan then AddRoute(out, guid, p, plan, live, at)
-    elseif me then out[#out + 1] = { note = ns.API() and "SkillUp has no route for it right now." or "SkillUp is still loading." }
+    elseif me then
+        out[#out + 1] = { note = not ns.API() and "SkillUp is still loading." or ns.SkillUpIdle() and "SkillUp has no route for it right now."
+            or "SkillUp is planning your routes: this fills in when it's done." }
     elseif ns.PlayedHere(guid) then out[#out + 1] = { note = "Log in on this character once to see SkillUp's own route here." }
     else out[#out + 1] = { note = "Not played on this account: SkillUp's own route for it can't be saved here." } end
     if not plan and not capped then AddRecipes(out, guid, p, "Best known recipes now", ns.BestCrafts(p)) end
@@ -186,8 +199,12 @@ end
 -- SkillUp's shopping list, for the professions it tracks. Its `alt` counts stay out: AltStable shows those.
 local function AddShopping(out)
     local api = ns.API()
-    local ok, lists = pcall(function() return api.ShoppingList() end)
-    if not ok or type(lists) ~= "table" then return end
+    local lists = ns.Ask("shopping", function() return api.ShoppingList() end)
+    if type(lists) ~= "table" then
+        out[#out + 1] = { section = "shop", text = "Shopping list" }
+        out[#out + 1] = { note = ns.SkillUpIdle() and "SkillUp's list can't be read right now." or "SkillUp is still planning: this fills in when it's done." }
+        return
+    end
     local rows, total, unpriced = {}, 0, 0
     for _, list in ipairs(lists) do
         for _, item in ipairs(list.items or {}) do
@@ -224,7 +241,7 @@ function Page.Sections(guid)
 end
 
 local function RouteAge(guid)
-    if ns.IsMe(guid) then return "SkillUp's route, live" end
+    if ns.IsMe(guid) then return ns.RouteFresh() and "SkillUp's route, live" or "SkillUp's last route" end
     local saved = (ns.demo and ns.demo.plans or ns.DB().chars)[guid]
     return saved and "SkillUp's route from " .. ns.Ago(saved.at) or "no saved route yet"
 end
@@ -282,6 +299,7 @@ end)
 -- The first step of the played character's route with a place to go: `word` picks the profession.
 ns.AddCommand("go", "/assu go [profession] - a waypoint to your next trainer or vendor", function(word)
     local api = not ns.demo and ns.API()
+    if api and StillPlanning() then return end
     local list = api and api.Professions({ steps = 25, recipes = 1 })
     if not list then return ns.Print(ns.demo and "Off in the tour." or "SkillUp Forever is still loading.") end
     for _, entry in ipairs(list) do

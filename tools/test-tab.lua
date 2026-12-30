@@ -108,7 +108,7 @@ table.remove(steps, 1); SU.Change()
 
 P.Open(ME); RUN_TIMERS()
 local calls = SU.calls.Professions
-ns.ForgetLive(); P.Refresh()
+SU.Change(); RUN_TIMERS(8); P.Refresh()
 EXPECT("one redraw reads SkillUp's route once", SU.calls.Professions == calls + 1, SU.calls.Professions - calls)
 Entry(ME, "Buy 12").click("LeftButton")
 EXPECT("with chat in sight, the answer to a click stays there", not P.note:IsShown())
