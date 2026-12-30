@@ -8,4 +8,5 @@ First version, 1.0.0:
 - [x] P2 **4 Skills and summary tooltips:** the next step on a profession cell.
 - [x] P2 **5 For the character being played:** go to a step (waypoint), shopping list, plan trip, track.
 - [x] P2 **6 Demo tour, Welcome and What's new popups, icon, README, tests for each feature.**
-- [ ] P2 **7 A row in the Integrations library,** through the Integrations Hub session.
+- [x] P2 **7 A row in the Integrations library,** through the Integrations Hub session.
+- [ ] P3 **8 CurseForge link in the Integrations library:** send it to the Integrations Hub session once the project is published.
