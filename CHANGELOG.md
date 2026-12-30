@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
 ### Fixed
 - **Freezes of about 3 seconds** after a login and during play, on a character with a long route: the bridge now waits until SkillUp Forever has finished planning. Until then you see the last route, and clicks on a step ask you to wait.
 - A click on a step no longer sets the wrong waypoint after the route has changed.
