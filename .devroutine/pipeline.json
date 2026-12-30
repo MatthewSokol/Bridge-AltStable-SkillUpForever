@@ -9,7 +9,9 @@
   },
   "versionFiles": [],
   "stages": {
-    "setup": [],
+    "setup": [
+      "npm ci --prefix tools --no-audit --no-fund"
+    ],
     "check": [
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" Bridge_AltStable_SkillUpForever"
     ],
@@ -36,10 +38,16 @@
       "node tools/harness.js tools/test-book.lua",
       "node tools/harness.js tools/test-demo.lua"
     ],
-    "package": [],
-    "verifyPackage": []
+    "package": [
+      "powershell -NoProfile -ExecutionPolicy Bypass -File package.ps1 -Version {version}"
+    ],
+    "verifyPackage": [
+      "powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-zip.ps1 dist/Bridge_AltStable_SkillUpForever-{version}.zip"
+    ]
   },
-  "artifacts": [],
+  "artifacts": [
+    "dist/Bridge_AltStable_SkillUpForever-{version}.zip"
+  ],
   "deploy": [
     {
       "title": "Push the release tag",
