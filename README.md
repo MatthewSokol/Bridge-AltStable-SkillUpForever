@@ -52,6 +52,24 @@ The bridge never trains, buys, crafts or sends anything. It shows information, s
 
 [Integrations](https://github.com/MatthewSokol/Integrations) (`/intg`) gathers your bridges in one window and shows this bridge's settings on its own tab. It's optional.
 
+<!-- feature-status:start -->
+## Feature status
+
+### In Beta
+
+In the Beta version. To get Betas in the CurseForge app, right-click the addon and set its release type to Beta.
+
+- **Skill-ups tab in AltStable:** every character's professions in one place: SkillUp Forever's route, what it still needs, its best known recipes and what a trainer teaches it now, with fees and the chance of a skill-up. Also from the right-click menu on a character, and `/assu show [name]`.
+- **Saved routes for alts:** the route of the character you're playing is saved at login and when it changes. An alt shows its last one, with its age, and leaves out the steps it has passed.
+- **Recipe Book lines:** an open recipe shows the chance of a skill-up at the picked character's rank, the trainer's fee and SkillUp's drop chances.
+- **Next step on hover:** a profession's rank in AltStable shows that character's next step.
+- **Waypoints, tracker and shopping list:** for the character you're playing, by clicking in the tab or with `/assu go`, `track`, `shop` and `trip`.
+- **Demo tour:** `/assu demo` walks through the tab with made-up characters. Nothing of it is saved.
+- **Welcome and What's new popups:** once after a fresh install or an upgrade, with a Take the tour button. `/assu whatsnew` shows it again.
+- **LagLens reports:** with LagLens installed, its snapshots show how often the tab redraws and how long the slowest save took. Optional.
+
+<!-- feature-status:end -->
+
 ## Support
 
 Report bugs and ideas in the CurseForge comments. `/assu status` shows what to include.
