@@ -15,3 +15,5 @@ First version, 1.0.0:
   - [ ] 10.1 `route.png`, `alt.png`, `shopping.png` (demo): sitting 2026-12-30 09:30, steps on https://claude.ai/artifact/LRqLKDwswtj3S9vuUXgpTG
   - [ ] 10.2 Recipe Book lines and the next step on hover (real play, every name cropped or painted out): sitting 2027-01-01 10:10, steps on https://claude.ai/artifact/SzTNTAHfq6Li1PgNvzT9Es
   - Sitting addons: `Bridge_AltStable_SkillUpForever AltStable AltStableProfessions SkillUpForever !BugGrabber BugSack` (AltStableProfessions is the Recipe Book; companions.js doesn't list it).
+- [ ] P4 **11 The Shopping button and `/assu shop` skip the wait for SkillUp's planning** (Perf Tuning, 2026-12-30): soon after a login the window plans every tracked route in one frame. With the next code change: in `ns.OpenShopping` (Tab.lua), `if StillPlanning() then return end` right after the `SlashCmdList.SKILLUPFOREVER` check, before AltStable's sheet is hidden, with a case in `tools/test-busy.lua`.
+  - [ ] 11.1 In game: `/assu shop` right after a login says SkillUp is still planning and opens nothing; a minute or two later it opens without a stop.
